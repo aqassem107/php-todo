@@ -1,12 +1,41 @@
 pipeline {
-  agent any 
+    agent any
 
-  stages {
-    stage('Hello') {
-      steps {
-        sh 'php -v'
-        sh 'composer --version'
-      }
+    options {
+        skipDefaultCheckout()
     }
-  }
+
+    environment {
+        DB_HOST = '172.31.2.184'
+    }
+
+    stages {
+        stage('Initial Cleanup') {
+            steps {
+                deleteDir()
+            }
+        }
+
+        stage('Checkout SCM') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Prepare Dependencies') {
+            steps {
+                withCredentials([string(credentialsId: 'todo-db-password', variable: 'DB_PASSWORD')]) {
+                    sh '''
+                        cp .env.sample .env
+                        sed -i "s|^DB_HOST=.*|DB_HOST=$DB_HOST|" .env
+                        sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$DB_PASSWORD|" .env
+                        composer install
+                        php artisan migrate --force
+                        php artisan db:seed --force
+                        php artisan key:generate
+                    '''
+                }
+            }
+        }
+    }
 }
