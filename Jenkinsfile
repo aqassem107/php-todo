@@ -58,5 +58,27 @@ pipeline {
                                   url: '']]
             }
         }
+                stage('SonarQube Analysis') {
+            environment {
+                scannerHome = tool 'SonarScanner'
+            }
+            steps {
+                withSonarQubeEnv('sonarqube') {
+                    sh '''
+                        "$scannerHome/bin/sonar-scanner" \
+                          -Dsonar.projectKey=php-todo \
+                          -Dsonar.sources=app
+                    '''
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
     }
 }
