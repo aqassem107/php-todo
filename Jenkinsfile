@@ -50,5 +50,13 @@ pipeline {
                  '''   
             }
         }
+         stage('Plot Code Report') {
+            steps {
+                plot csvFileName: 'plot-loc.csv', group: 'phploc', title: 'Lines of Code', yaxis: 'Lines', style: 'line',
+                     csvSeries: [[file: 'build/logs/phploc.csv', inclusionFlag: 'INCLUDE_BY_STRING',
+                                  exclusionValues: 'Lines of Code (LOC),Comment Lines of Code (CLOC),Non-Comment Lines of Code (NCLOC),Logical Lines of Code (LLOC)',
+                                  url: '']]
+            }
+        }
     }
 }
