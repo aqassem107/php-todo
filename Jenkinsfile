@@ -36,11 +36,11 @@ pipeline {
                     '''
                 }
             }
-            stage('Execute Unit Tests') {
-                steps {
-                    sh './vendor/bin/phpunit'
-                }
-            }
+         stage('Execute Unit Tests') {
+             steps {
+                sh './vendor/bin/phpunit'
+             }
+          }
         }
     }
 }
