@@ -7,6 +7,7 @@ pipeline {
 
     environment {
         DB_HOST = '172.31.2.184'
+        ARTIFACTORY_URL = 'http://172.31.13.109:8082/artifactory'
     }
 
     stages {
@@ -78,6 +79,26 @@ pipeline {
                 timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
                 }
+            }
+        }
+        stage('Package') {
+            steps {
+                sh '''
+                    zip -qr "php-todo-$BUILD_NUMBER.zip" . \
+                    -x '.git/*' '.env' 'build/*' 'tests/*' '.scannerwork/*' 'storage/logs/*'
+                 '''   
+            }
+        }
+        stage('Upload to Artifactory') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'artifactory-jenkins',
+                        usernameVariable: 'ART_USER', passwordVariable: 'ART_PASS')]) {
+                    sh '''
+                        curl -fsS -u "$ART_USER:$ART_PASS" \
+                        -T "php-todo-$BUILD_NUMBER.zip" \
+                        "$ARTIFACTORY_URL/php-todo-local/php-todo/$BUILD_NUMBER/php-todo-$BUILD_NUMBER.zip"
+                     '''   
+                        }
             }
         }
     }
